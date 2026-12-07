@@ -1,0 +1,4 @@
+# ASE v0.1 uses only the Python standard library (3.10+).
+# PyTorch / LangGraph / MLflow / FastAPI arrive in Milestone 2+ when learned
+# components need them. Keeping v0.1 dependency-free makes the baseline
+# exactly reproducible.
