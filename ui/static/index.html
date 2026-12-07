@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ASE research console</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body class="viz-root">
+<header class="topbar">
+  <div class="brand">
+    <span class="brand-mark" aria-hidden="true"></span>
+    <div>
+      <div class="brand-title">ASE research console</div>
+      <div class="brand-sub">Artificial Subjective Experience · v0.1 · local</div>
+    </div>
+  </div>
+  <nav class="tabs" role="tablist">
+    <button role="tab" class="tab is-active" data-tab="run" aria-selected="true">Agent run</button>
+    <button role="tab" class="tab" data-tab="lab" aria-selected="false">Ablation lab</button>
+  </nav>
+  <button id="themeToggle" class="ghost-btn" title="Toggle light / dark">Theme</button>
+</header>
+
+<p class="principle">Every number here is a computational measurement. A self-report is <strong>not</strong> evidence of experience.</p>
+
+<!-- ============ AGENT RUN ============ -->
+<main id="tab-run" class="tabpanel">
+  <section class="controls" aria-label="Run settings">
+    <label class="field"><span>Steps</span><input id="steps" type="number" min="20" max="3000" step="20" value="400"></label>
+    <label class="field"><span>Seed</span><input id="seed" type="number" min="0" value="0"></label>
+    <div class="field">
+      <span>Components</span>
+      <div class="chips" id="chips">
+        <label class="chip"><input type="checkbox" data-comp="recurrence" checked>Recurrence</label>
+        <label class="chip"><input type="checkbox" data-comp="memory" checked>Memory</label>
+        <label class="chip"><input type="checkbox" data-comp="valence" checked>Valence</label>
+        <label class="chip"><input type="checkbox" data-comp="self_model" checked>Self-model</label>
+      </div>
+    </div>
+    <div class="field">
+      <span>Mode</span>
+      <div class="segmented" id="mode">
+        <button data-mode="sandbox" class="is-on">Sandbox</button>
+        <button data-mode="persistent">Persistent agent</button>
+      </div>
+    </div>
+    <button id="runBtn" class="primary-btn">Run</button>
+    <button id="resetBtn" class="ghost-btn" hidden>Erase agent</button>
+  </section>
+
+  <section class="playback" aria-label="Playback">
+    <button id="playBtn" class="ghost-btn icon-btn" aria-label="Play">▶</button>
+    <input id="scrub" type="range" min="0" max="0" value="0" aria-label="Time step">
+    <select id="speed" aria-label="Playback speed">
+      <option value="10">10 steps/s</option>
+      <option value="40" selected>40 steps/s</option>
+      <option value="160">160 steps/s</option>
+    </select>
+    <span id="tLabel" class="tlabel">t = –</span>
+  </section>
+
+  <div id="status" class="status" role="status"></div>
+
+  <section class="tiles" id="tiles" aria-label="Session summary"></section>
+
+  <section class="grid">
+    <div class="card span-2">
+      <div class="card-head">
+        <h2>Inside the agent over time</h2>
+        <p class="sub">Hover any row for every value at that step. Shaded blocks: the hidden context; ticks: when its cue was visible.</p>
+      </div>
+      <div id="timeline" class="timeline"></div>
+    </div>
+
+    <div class="col">
+      <div class="card">
+        <div class="card-head">
+          <h2>Affect plane</h2>
+          <p class="sub">Valence × arousal, last 80 steps up to the playhead</p>
+        </div>
+        <div id="affect" class="affect"></div>
+        <div id="affectLegend" class="legend"></div>
+      </div>
+
+      <div class="card">
+        <div class="card-head"><h2>Self-report at the playhead</h2></div>
+        <div id="report" class="report"></div>
+      </div>
+
+      <div class="card">
+        <div class="card-head">
+          <h2>Perturbation decay</h2>
+          <p class="sub">A 0.001 nudge to the state, replayed: how long does it matter?</p>
+        </div>
+        <div id="pert" class="small-chart"></div>
+      </div>
+
+      <div class="card" id="identityCard">
+        <div class="card-head"><h2>Identity</h2></div>
+        <div id="identity" class="kv"></div>
+      </div>
+    </div>
+  </section>
+
+  <details class="card table-card">
+    <summary>Data table (every step)</summary>
+    <div class="table-wrap"><table id="stepTable"></table></div>
+  </details>
+</main>
+
+<!-- ============ ABLATION LAB ============ -->
+<main id="tab-lab" class="tabpanel" hidden>
+  <section class="controls" aria-label="Ablation settings">
+    <label class="field"><span>Seeds</span><input id="labSeeds" type="number" min="2" max="20" value="5"></label>
+    <label class="field"><span>Steps per run</span><input id="labSteps" type="number" min="200" max="2000" step="100" value="800"></label>
+    <label class="field"><span>Metric</span>
+      <select id="labMetric"></select>
+    </label>
+    <button id="labRun" class="primary-btn">Run ablation suite</button>
+  </section>
+  <div id="labStatus" class="status" role="status"></div>
+
+  <section class="grid lab-grid">
+    <div class="card span-2">
+      <div class="card-head">
+        <h2 id="labTitle">Each component removed, one at a time</h2>
+        <p class="sub" id="labSub">Run the suite to compare. Bars: mean across seeds; whiskers: ±1 SD.</p>
+      </div>
+      <div id="labBars" class="bars"></div>
+    </div>
+    <div class="col">
+      <div class="card">
+        <div class="card-head">
+          <h2>Recurrent vs feed-forward</h2>
+          <p class="sub">Perturbation decay, seed 0</p>
+        </div>
+        <div id="labPert" class="small-chart"></div>
+        <div id="labPertLegend" class="legend"></div>
+      </div>
+      <div class="card note">
+        <h2>How to read verdicts</h2>
+        <p>Each ablation is compared with <em>full</em> on the same seeds. The sign test counts on how many seeds it scored higher or lower.
+          <b>p &lt; 0.05</b> clear difference · <b>p &lt; 0.2</b> trend · otherwise no evidence of a difference.</p>
+        <p>Runs here are exploratory. Confirm on new seeds before believing a result.</p>
+      </div>
+    </div>
+  </section>
+
+  <div class="card table-card">
+    <div class="card-head"><h2>All metrics vs full</h2></div>
+    <div class="table-wrap"><table id="labTable"></table></div>
+  </div>
+</main>
+
+<div id="tooltip" class="tooltip" role="tooltip" hidden></div>
+<script src="app.js"></script>
+</body>
+</html>
